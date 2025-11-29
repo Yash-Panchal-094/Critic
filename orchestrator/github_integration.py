@@ -1,0 +1,36 @@
+from dataclasses import dataclass
+from shared.logger import get_logger
+
+logger = get_logger(__name__)
+
+
+@dataclass
+class PullRequestData:
+    repo: str
+    number: int
+    title: str
+    description: str
+    diff: str
+
+
+def _mock_diff(number: int) -> str:
+    return (
+        f"Changed {number} files, updated API endpoints and improved logging. "
+        "This is mock diff text used for testing the AI reviewer."
+    )
+
+
+def get_pr_details(repo: str, pr_number: int) -> PullRequestData:
+    logger.info("Fetching PR details from mock GitHub: repo=%s, pr=%d", repo, pr_number)
+
+    title = f"Mock PR #{pr_number} for repo {repo}"
+    description = "Automatically generated description for testing PR review flows."
+    diff = _mock_diff(pr_number)
+
+    return PullRequestData(
+        repo=repo,
+        number=pr_number,
+        title=title,
+        description=description,
+        diff=diff,
+    )

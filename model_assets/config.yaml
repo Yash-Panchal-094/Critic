@@ -1,0 +1,9 @@
+model:
+  name: "code-review-ai-base"
+  max_tokens: 512
+  temperature: 0.15
+
+service:
+  environment: "development"
+  log_level: "INFO"
+  github_integration_mode: "mock"

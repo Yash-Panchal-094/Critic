@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>PR AI Review Dashboard</title>
+  </head>
+  <body>
+    <h1>PR AI Review Dashboard</h1>
+
+    <form id="review-form">
+      <label>
+        Repository:
+        <input type="text" id="repo" placeholder="owner/repo" required />
+      </label>
+      <br />
+      <label>
+        PR Number:
+        <input type="number" id="pr-number" required />
+      </label>
+      <br />
+      <button type="submit">Get AI Review</button>
+    </form>
+
+    <pre id="output"></pre>
+
+    <script>
+      const form = document.getElementById("review-form");
+      const output = document.getElementById("output");
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const repo = document.getElementById("repo").value;
+        const prNumber = document.getElementById("pr-number").value;
+        output.textContent = "Loading review...";
+
+        try {
+          const response = await fetch(
+            `/reviews/from-github?repo=${encodeURIComponent(
+              repo
+            )}&pr_number=${encodeURIComponent(prNumber)}`
+          );
+          const data = await response.json();
+          output.textContent = data.review || JSON.stringify(data, null, 2);
+        } catch (error) {
+          output.textContent = "Failed to fetch review: " + error;
+        }
+      });
+    </script>
+  </body>
+</html>
