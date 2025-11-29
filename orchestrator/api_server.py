@@ -13,7 +13,8 @@ class ReviewRequest(BaseModel):
 
 
 app = FastAPI(title="PR AI Review Bot")
-
+request_counter: int = 0
+MAX_REQUESTS: int = 20
 
 @app.get("/health")
 def health() -> dict:
@@ -22,6 +23,11 @@ def health() -> dict:
 
 @app.post("/reviews/from-payload")
 def review_from_payload(request: ReviewRequest) -> dict:
+    global request_counter
+    request_counter += 1
+    if request_counter > MAX_REQUESTS:
+        raise HTTPException(status_code=429, detail="Too many review requests")
+
     if not request.title and not request.diff:
         raise HTTPException(status_code=400, detail="title or diff must be provided")
     result = generate_ai_review(
