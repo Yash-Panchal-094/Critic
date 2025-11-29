@@ -40,4 +40,11 @@ def review_from_github(repo: str, pr_number: int) -> dict:
         description=pr.description,
         diff=pr.diff,
     )
-    return {"review": result, "source": "mock-github"}
+    return {
+        "review": result,
+        "source": pr.repo,
+        "pr_number": pr.pr_number if hasattr(pr, "pr_number") else pr_number,
+        "pr_title": pr.title,
+    }
+
+
