@@ -2,6 +2,8 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 from .review_core import generate_ai_review
 from .github_integration import get_pr_details
+from shared.settings import as_dict
+
 
 
 class ReviewRequest(BaseModel):
@@ -18,6 +20,15 @@ app = FastAPI(title="PR AI Review Bot")
 @app.get("/health")
 def health() -> dict:
     return {"status": "ok", "service": "pr-ai-review-bot"}
+
+@app.get("/config")
+def get_config() -> dict:
+    """
+    Exposes current configuration values from shared.settings.
+    Intended for debugging only.
+    """
+    return {"config": as_dict()}
+
 
 
 @app.post("/reviews/from-payload")
@@ -41,3 +52,4 @@ def review_from_github(repo: str, pr_number: int) -> dict:
         diff=pr.diff,
     )
     return {"review": result, "source": "mock-github"}
+
