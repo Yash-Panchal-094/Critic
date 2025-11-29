@@ -12,6 +12,15 @@ class PullRequestData:
     description: str
     diff: str
 
+def validate_repo_name(repo: str) -> bool:
+    """
+    Very basic validation that checks the repo is in 'owner/name' format.
+    """
+    if not repo:
+        return False
+    return "/" in repo and not repo.startswith("/") and not repo.endswith("/")
+
+
 
 def _mock_diff(number: int) -> str:
     return (
@@ -23,9 +32,18 @@ def _mock_diff(number: int) -> str:
 def get_pr_details(repo: str, pr_number: int) -> PullRequestData:
     logger.info("Fetching PR details from mock GitHub: repo=%s, pr=%d", repo, pr_number)
 
-    title = f"Mock PR #{pr_number} for repo {repo}"
-    description = "Automatically generated description for testing PR review flows."
-    diff = _mock_diff(pr_number)
+    if not validate_repo_name(repo):
+        logger.warning("Invalid repo format provided: %s", repo)
+        title = "Invalid repo format"
+        description = "Repo name must be in the form 'owner/name'."
+        diff = ""
+    else:
+        title = f"Mock PR #{pr_number} for repo {repo}"
+        description = (
+            "Automatically generated description for testing PR review flows."
+        )
+        diff = _mock_diff(pr_number)
+
 
     return PullRequestData(
         repo=repo,
@@ -34,3 +52,4 @@ def get_pr_details(repo: str, pr_number: int) -> PullRequestData:
         description=description,
         diff=diff,
     )
+
