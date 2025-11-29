@@ -14,9 +14,10 @@ class ReviewContext:
 
 
 def _score_diff_length(diff: str) -> str:
-    if len(diff) < 50:
+    length = len(diff)
+    if length <= 100:
         return "small change"
-    if len(diff) < 300:
+    if length <= 500:
         return "medium-sized change"
     return "large change"
 
@@ -45,3 +46,4 @@ def generate_ai_review(
     )
     extra = " ".join(suggestions) or "No specific issues detected from metadata only."
     return f"{summary} Suggestions: {extra}"
+
