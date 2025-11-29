@@ -20,6 +20,12 @@ def _score_diff_length(diff: str) -> str:
         return "medium-sized change"
     return "large change"
 
+def _detect_testing_keywords(description: str) -> bool:
+    text = description.lower()
+    keywords = ["test", "unit test", "integration test", "coverage"]
+    return any(word in text for word in keywords)
+
+
 
 def generate_ai_review(
     title: Optional[str], description: Optional[str], diff: Optional[str]
@@ -32,6 +38,16 @@ def generate_ai_review(
     logger.info("Generating review using model=%s, tokens=%d", MODEL_NAME, MAX_TOKENS)
 
     suggestions = []
+    if "breaking" in description.lower():
+        suggestions.append(
+            "This PR might introduce breaking changes. Verify backward compatibility."
+        )
+
+    if not _detect_testing_keywords(description):
+        suggestions.append(
+            "No mention of tests found. Consider adding or updating tests for this change."
+        )
+
     if "fix" in title.lower():
         suggestions.append("Verify that there are tests covering the bug fix.")
     if "refactor" in title.lower():
@@ -45,3 +61,4 @@ def generate_ai_review(
     )
     extra = " ".join(suggestions) or "No specific issues detected from metadata only."
     return f"{summary} Suggestions: {extra}"
+
