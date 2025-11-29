@@ -25,7 +25,7 @@ def generate_ai_review(
     title: Optional[str], description: Optional[str], diff: Optional[str]
 ) -> str:
     title = title or "Untitled pull request"
-    description = description or "No description provided."
+    description = description or "No PR description provided by the author."
     diff = diff or ""
 
     change_size = _score_diff_length(diff)
@@ -45,3 +45,4 @@ def generate_ai_review(
     )
     extra = " ".join(suggestions) or "No specific issues detected from metadata only."
     return f"{summary} Suggestions: {extra}"
+
