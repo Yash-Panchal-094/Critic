@@ -11,6 +11,8 @@ class PullRequestData:
     title: str
     description: str
     diff: str
+    source: str = "mock-github"
+
 
 
 def _mock_diff(number: int) -> str:
@@ -34,3 +36,4 @@ def get_pr_details(repo: str, pr_number: int) -> PullRequestData:
         description=description,
         diff=diff,
     )
+
